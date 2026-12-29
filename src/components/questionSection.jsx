@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const API_KEY = ""; // local testing only
 const MODEL = "gemini-3.5-flash-lite";
@@ -8,6 +8,11 @@ export default function Chat() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView();
+  }, [messages]);
 
   const updateLast = (fn) =>
     setMessages((prev) => {
@@ -79,21 +84,57 @@ export default function Chat() {
   };
 
   return (
-    <div>
-      {messages.map((m, i) => (
-        <p key={i} style={{ whiteSpace: "pre-wrap" }}>
-          <b>{m.role === "user" ? "You" : "AI"}:</b> {m.content}
-        </p>
-      ))}
+    <div className="flex h-screen w-screen overflow-hidden bg-[#121212] text-neutral-100">
+      {/* Sidebar */}
+      <aside className="flex w-64 shrink-0 flex-col bg-[#212121] p-4">
+        <div className="text-xs font-medium text-neutral-200">History</div>
+      </aside>
 
-      <input
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && ask()}
-      />
-      <button onClick={ask} disabled={loading}>
-        Send
-      </button>
+      {/* Main chat area */}
+      <main className="flex min-w-0 flex-1 flex-col bg-[#121212]">
+        <div className="flex-1 overflow-y-auto px-6 py-8">
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+            {messages.map((m, i) =>
+              m.role === "user" ? (
+                <div
+                  key={i}
+                  className="max-w-[80%] self-end whitespace-pre-wrap rounded-xl bg-[#2a2a2a] px-3.5 py-2 text-sm text-neutral-100"
+                >
+                  {m.content}
+                </div>
+              ) : (
+                <div
+                  key={i}
+                  className="w-full whitespace-pre-wrap rounded-xl border border-[#2a2a2a] bg-[#181818] px-4 py-3 text-sm leading-relaxed text-neutral-200"
+                >
+                  {m.content}
+                </div>
+              )
+            )}
+          </div>
+          <div ref={bottomRef} />
+        </div>
+
+        {/* Bottom input bar */}
+        <footer className="border-t border-[#222222] bg-[#121212] px-6 py-4">
+          <div className="mx-auto flex w-full max-w-2xl items-center gap-2 rounded-xl border border-[#2f2f2f] bg-[#181818] px-3 py-1.5 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500/40">
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && ask()}
+              placeholder="Ask me anything..."
+              className="flex-1 bg-transparent px-1 py-1.5 text-sm text-neutral-100 placeholder-neutral-400 outline-none"
+            />
+            <button
+              onClick={ask}
+              disabled={loading}
+              className="shrink-0 rounded-lg bg-[#2e5a88] px-4 py-1.5 text-xs font-medium text-neutral-100 transition hover:bg-[#386ca3] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Ask me
+            </button>
+          </div>
+        </footer>
+      </main>
     </div>
   );
 }
